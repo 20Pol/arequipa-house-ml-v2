@@ -233,6 +233,11 @@ La tabla nueva `evaluaciones_venta` se crea sola al iniciar el sistema (no requi
 
 `scripts/demo_mejoras.py` reproduce con números el efecto sobre datos sintéticos con errores de captura inyectados (`PYTHONPATH=. python scripts/demo_mejoras.py`).
 
+## Documentación entregable
+
+- `docs/entregables/ArequipaHouse_ML_Informe_Final_v3.1.pdf`: informe final del proyecto.
+- `docs/entregables/ArequipaHouse_ML_Manual_de_Usuario_v3.1.pdf`: manual de usuario.
+
 ## Pruebas
 
 ```bash
