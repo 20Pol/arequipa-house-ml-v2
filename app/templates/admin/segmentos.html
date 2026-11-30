@@ -28,7 +28,7 @@
     {% for g in resultado.grupos %}
       <section class="card space-y-3">
         <h2 class="font-semibold text-slate-900">Segmento {{ loop.index }} · {{ g.tipo }} predominante</h2>
-        <p>{{ g.n }} registros sintéticos ({{ '%.1f'|format(g.porcentaje) }} %)</p>
+        <p>{{ g.n }} registros ({{ '%.1f'|format(g.porcentaje) }} %)</p>
         <dl class="text-sm space-y-2">
           <div>Área mediana: <strong>{{ g.area|m2 }}</strong></div>
           <div>Habitaciones / baños (mediana): {{ g.habitaciones }} / {{ g.banos }}</div>
@@ -49,6 +49,6 @@
     {% endfor %}
   </div>
 {% else %}
-  <p class="card mt-6">Todavía no hay un análisis guardado. Se requieren al menos 30 registros sintéticos y suficiente diversidad de características. Pulsa el botón para calcularlo.</p>
+  <p class="card mt-6">Todavía no hay un análisis guardado. Se requieren al menos 30 registros y suficiente diversidad de características. Pulsa el botón para calcularlo.</p>
 {% endif %}
 {% endblock %}

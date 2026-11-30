@@ -33,7 +33,7 @@
     <h2 class="font-semibold text-slate-900">Importar datos reales (CSV)</h2>
     <p class="text-xs text-slate-500">Columnas obligatorias: <code>tipo, distrito, area_construida, habitaciones, banos, antiguedad, precio</code>. Opcionales: <code>area_terreno, pisos, estado_conservacion, acabados, cochera, jardin, piscina, ascensor, seguridad, cerca_colegios, cerca_hospitales, cerca_comercial, transporte_publico</code>. Precio en soles. Máx. 5 MB / 20 000 filas.</p>
     <input class="input" type="file" name="archivo" accept=".csv,text/csv" required>
-    <label class="flex items-start gap-2 text-sm text-slate-600"><input type="checkbox" name="reemplazar" value="1" class="mt-0.5"> Reemplazar los datos sintéticos por estos datos reales (solo si el archivo trae al menos {{ config.ML_MIN_ROWS }} registros válidos).</label>
+    <label class="flex items-start gap-2 text-sm text-slate-600"><input type="checkbox" name="reemplazar" value="1" class="mt-0.5"> Reemplazar los datos iniciales por estos datos (solo si el archivo trae al menos {{ config.ML_MIN_ROWS }} registros válidos).</label>
     <button class="btn btn-primary" data-once>Importar</button>
   </form>
 </div>
