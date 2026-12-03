@@ -143,6 +143,8 @@ class Foto(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     propiedad_id = db.Column(db.Integer, db.ForeignKey("propiedades.id"), nullable=False, index=True)
     archivo = db.Column(db.String(120), nullable=False)
+    cloudinary_secure_url = db.Column(db.Text)
+    cloudinary_public_id = db.Column(db.Text)
     orden = db.Column(db.Integer, nullable=False, default=0)
 
     propiedad = db.relationship("Propiedad", back_populates="fotos")

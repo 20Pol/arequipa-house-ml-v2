@@ -8,7 +8,7 @@ from ..forms import desde_formulario, desde_propiedad, precargado
 from ..ml.constants import BOOLEANAS
 from ..ml.schema import limpiar_vivienda
 from ..models import Foto, Propiedad
-from ..utils import borrar_archivo_foto, guardar_foto, roles_required
+from ..utils import borrar_foto, guardar_foto, roles_required
 
 bp = Blueprint("vendedor", __name__, url_prefix="/vendedor")
 
@@ -54,11 +54,11 @@ def _guardar_fotos(p: Propiedad, archivos) -> list[str]:
         archivos = archivos[: max(cupo, 0)]
     for a in archivos:
         try:
-            nombre = guardar_foto(a)
+            almacenamiento = guardar_foto(a)
         except ValueError as e:
             errores.append(f"{a.filename}: {e}")
             continue
-        p.fotos.append(Foto(archivo=nombre, orden=len(p.fotos)))
+        p.fotos.append(Foto(orden=len(p.fotos), **almacenamiento))
     return errores
 
 
@@ -169,10 +169,9 @@ def eliminar_foto(foto_id):
     if len(p.fotos) <= 1:
         flash("La publicación debe conservar al menos una foto.", "warning")
     else:
-        nombre = f.archivo
+        borrar_foto(f)
         db.session.delete(f)
         db.session.commit()
-        borrar_archivo_foto(nombre)
         flash("Foto eliminada.", "ok")
     return redirect(url_for("vendedor.editar", propiedad_id=p.id))
 

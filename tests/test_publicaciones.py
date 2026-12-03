@@ -36,6 +36,40 @@ def test_ciclo_publicacion_y_moderacion(app, client):
     assert client.get("/media/..%2f..%2fetc%2fpasswd").status_code == 404
 
 
+def test_fotos_cloudinary(app, monkeypatch):
+    from types import SimpleNamespace
+    from unittest.mock import Mock
+
+    from PIL import Image
+
+    from app import utils
+
+    url = "https://res.cloudinary.com/demo/image/upload/" + "x" * 150 + ".jpg"
+    monkeypatch.setattr(utils.cloudinary, "config", lambda: SimpleNamespace(cloud_name="demo"))
+    subir = Mock(return_value={"secure_url": url, "public_id": "publicaciones/casa"})
+    borrar = Mock(return_value={"result": "ok"})
+    monkeypatch.setattr(utils.uploader, "upload", subir)
+    monkeypatch.setattr(utils.uploader, "destroy", borrar)
+
+    vendedor = cliente_con_rol(app, "vendedor")
+    assert publicar(vendedor).status_code == 302
+    with Image.open(io.BytesIO(subir.call_args.args[0])) as jpeg:
+        assert jpeg.format == "JPEG"
+
+    with app.app_context():
+        propiedad = Propiedad.query.one()
+        foto = propiedad.fotos[0]
+        propiedad_id = propiedad.id
+        assert foto.cloudinary_secure_url == url
+        assert foto.cloudinary_public_id == "publicaciones/casa"
+
+    assert url in vendedor.get(f"/propiedades/{propiedad_id}").get_data(as_text=True)
+    assert vendedor.post(f"/vendedor/publicaciones/{propiedad_id}/eliminar").status_code == 302
+    borrar.assert_called_once_with(
+        "publicaciones/casa", resource_type="image", invalidate=True, timeout=30
+    )
+
+
 def test_rechazo_requiere_motivo_y_se_muestra(app):
     v = cliente_con_rol(app, "vendedor")
     admin = cliente_con_rol(app, "administrador")

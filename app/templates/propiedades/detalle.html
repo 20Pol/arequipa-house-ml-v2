@@ -13,11 +13,11 @@
   <section class="space-y-6 lg:col-span-2">
     <div class="card overflow-hidden !p-0">
       {% if p.fotos %}
-        <img id="foto-grande" src="{{ url_for('main.media', nombre=p.fotos[0].archivo) }}" alt="{{ p.titulo }}" class="h-72 w-full object-cover md:h-96">
+        <img id="foto-grande" src="{{ p.fotos[0].cloudinary_secure_url or url_for('main.media', nombre=p.fotos[0].archivo) }}" alt="{{ p.titulo }}" class="h-72 w-full object-cover md:h-96">
         {% if p.fotos|length > 1 %}
         <div class="flex gap-2 overflow-x-auto bg-slate-50 p-3">
           {% for f in p.fotos %}
-            <img src="{{ url_for('main.media', nombre=f.archivo) }}" alt="Foto {{ loop.index }}" data-miniatura class="h-16 w-24 flex-none cursor-pointer rounded-md object-cover ring-2 {{ 'ring-blue-700' if loop.first else 'ring-transparent' }}">
+            <img src="{{ f.cloudinary_secure_url or url_for('main.media', nombre=f.archivo) }}" alt="Foto {{ loop.index }}" data-miniatura class="h-16 w-24 flex-none cursor-pointer rounded-md object-cover ring-2 {{ 'ring-blue-700' if loop.first else 'ring-transparent' }}">
           {% endfor %}
         </div>
         {% endif %}

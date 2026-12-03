@@ -8,6 +8,7 @@ from datetime import timedelta
 
 from flask import current_app
 from PIL import Image, ImageDraw
+from sqlalchemy import inspect, text
 from sqlalchemy.exc import IntegrityError
 
 from . import services
@@ -28,11 +29,22 @@ def bootstrap(app) -> None:
     """Idempotente: puede ejecutarse en cada arranque."""
     with app.app_context():
         db.create_all()
+        _actualizar_columnas_fotos()
         services.asegurar_parametros()
         _crear_admin()
         services.asegurar_modelo()
         if app.config["SEED_DEMO"]:
             sembrar_demo()
+
+
+def _actualizar_columnas_fotos() -> None:
+    """Agrega los campos de Cloudinary a instalaciones existentes."""
+    with db.engine.begin() as conexion:
+        columnas = {columna["name"] for columna in inspect(conexion).get_columns("fotos")}
+        for nombre in ("cloudinary_secure_url", "cloudinary_public_id"):
+            if nombre not in columnas:
+                condicion = "IF NOT EXISTS " if conexion.dialect.name == "postgresql" else ""
+                conexion.execute(text(f"ALTER TABLE fotos ADD COLUMN {condicion}{nombre} TEXT"))
 
 
 def _crear_admin() -> None:
@@ -169,7 +181,7 @@ def sembrar_demo() -> None:
         db.session.add(p)
         db.session.flush()
         for n in range(2):
-            p.fotos.append(Foto(archivo=guardar_imagen_bytes(imagen_demo(p.tipo, i * 10 + n)), orden=n))
+            p.fotos.append(Foto(orden=n, **guardar_imagen_bytes(imagen_demo(p.tipo, i * 10 + n))))
         propiedades.append(p)
 
     db.session.flush()

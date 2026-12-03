@@ -501,17 +501,16 @@ def veredicto_precio(precio_publicado: float, precio_estimado: float) -> dict:
 def eliminar_propiedad(p) -> None:
     """Borra una publicación con sus fotos, mensajes, visitas y favoritos."""
     from .models import Favorito, Mensaje, Visita
-    from .utils import borrar_archivo_foto
+    from .utils import borrar_foto
 
-    nombres = [f.archivo for f in p.fotos]
+    for foto in p.fotos:
+        borrar_foto(foto)
     Favorito.query.filter_by(propiedad_id=p.id).delete()
     Mensaje.query.filter_by(propiedad_id=p.id).delete()
     Visita.query.filter_by(propiedad_id=p.id).delete()
     Tasacion.query.filter_by(propiedad_id=p.id).update({Tasacion.propiedad_id: None})
     db.session.delete(p)
     db.session.commit()
-    for nombre in nombres:
-        borrar_archivo_foto(nombre)
 
 
 # ------------------------------------------------- monitoreo contra ventas reales

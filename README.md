@@ -194,7 +194,7 @@ También puedes levantar todo con PostgreSQL local: `docker compose up --build` 
 
 * **Render:** el archivo `render.yaml` define el servicio web y una base PostgreSQL. Crea un *Blueprint* apuntando al repositorio y define `ADMIN_PASSWORD`.
 * **Docker:** `docker build -t arequipa-house .` (usa `flask bootstrap` + `gunicorn`).
-* **Importante — disco efímero:** las fotos subidas (`instance/uploads`) y los modelos (`instance/models`) viven en disco. En planes gratuitos se pierden al redesplegar. Los modelos se **reentrenan solos** desde la base si falta el archivo, pero las fotos requieren un disco persistente (variable `UPLOAD_FOLDER`) o migrar a almacenamiento de objetos (S3/Cloudinary).
+* Las fotos nuevas se guardan en Cloudinary en producción. Configura `CLOUDINARY_URL` antes de habilitar las subidas. Las fotos anteriores siguen usando `UPLOAD_FOLDER` y necesitan que se conserven los archivos originales. Los modelos siguen en disco y se reentrenan si falta el archivo. Si desactivaste el arranque automático, ejecuta `flask --app wsgi bootstrap` para actualizar una base existente.
 * Mantén `--workers 1` con hilos si usas el entrenamiento en segundo plano en instancias pequeñas (memoria limitada por scikit-learn/pandas).
 
 ## Variables de entorno
@@ -208,6 +208,7 @@ También puedes levantar todo con PostgreSQL local: `docker compose up --build` 
 | `SEED_DEMO` | `1` crea usuarios y publicaciones demo | `0` (`run.py`: `1`) |
 | `AUTO_BOOTSTRAP` | `1` inicializa al arrancar la app | `1` |
 | `UPLOAD_FOLDER` / `MODELS_FOLDER` | Carpetas de fotos y modelos | `instance/…` |
+| `CLOUDINARY_URL` | Credenciales del SDK (`cloudinary://<api_key>:<api_secret>@<cloud_name>`) | Vacía en desarrollo local |
 | `ML_SYNTHETIC_ROWS`, `ML_MIN_ROWS`, `ML_N_JOBS` | Tamaño del dataset sintético, mínimo para entrenar, hilos | 4000 · 60 · 1 |
 | `COOKIE_SECURE` | Forzar cookies `Secure` (HTTPS) | `1` en producción |
 
