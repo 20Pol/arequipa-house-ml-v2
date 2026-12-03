@@ -8,7 +8,7 @@
 <h1 class="mb-1 text-2xl font-bold text-slate-900">{{ 'Editar publicación' if p else 'Publicar vivienda' }}</h1>
 <p class="mb-5 text-sm text-slate-500">{% if es_admin and p %}Edición como administrador: no cambia el estado de la publicación.{% elif es_admin %}La vivienda se publicará directamente en el catálogo y quedará asociada a tu cuenta como responsable.{% else %}Tu publicación será revisada por un administrador antes de ser visible.{% endif %}</p>
 
-{% if p and not es_admin and p.fotos %}
+{% if p and p.fotos %}
 <div class="card mb-5">
   <h2 class="mb-3 font-semibold text-slate-900">Fotos actuales ({{ p.fotos|length }})</h2>
   <div class="flex flex-wrap gap-3">

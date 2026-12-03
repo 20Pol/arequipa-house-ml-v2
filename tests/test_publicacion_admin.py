@@ -2,7 +2,7 @@ import io
 from datetime import timedelta
 
 from app.extensions import db
-from app.models import DatasetRegistro, Propiedad, Usuario, Visita
+from app.models import DatasetRegistro, Foto, Propiedad, Usuario, Visita
 from app.utils import ahora_lima
 from .conftest import cliente_con_rol, datos_publicacion, png_bytes, publicar
 
@@ -64,3 +64,33 @@ def test_permisos_fotos_y_moderacion_no_se_omiten(app, client):
     assert publicar(vendedor, estado="aprobada", admin="1").status_code == 302
     with app.app_context():
         assert Propiedad.query.one().estado == "pendiente"
+
+
+def test_admin_quita_portada_local_faltante_desde_edicion(app, client):
+    vendedor = cliente_con_rol(app, "vendedor")
+    otro_vendedor = cliente_con_rol(app, "vendedor", "otro-vendedor@test.pe")
+    admin = cliente_con_rol(app, "administrador")
+    assert publicar(vendedor).status_code == 302
+    url_nueva = "https://res.cloudinary.com/demo/image/upload/casa.jpg"
+    with app.app_context():
+        propiedad = Propiedad.query.one()
+        propiedad.estado = "aprobada"
+        portada = propiedad.fotos[0]
+        portada.archivo = "portada-faltante.jpg"
+        nueva = Foto(archivo="", orden=1, cloudinary_secure_url=url_nueva, cloudinary_public_id="casa")
+        propiedad.fotos.append(nueva)
+        db.session.commit()
+        propiedad_id, portada_id, nueva_id = propiedad.id, portada.id, nueva.id
+
+    editar = f"/admin/publicaciones/{propiedad_id}/editar"
+    quitar_portada = f"/vendedor/fotos/{portada_id}/eliminar"
+    assert quitar_portada in admin.get(editar).get_data(as_text=True)
+    assert otro_vendedor.post(quitar_portada).status_code == 403
+    respuesta = admin.post(quitar_portada)
+    assert respuesta.status_code == 302 and respuesta.headers["Location"] == editar
+    assert admin.post(f"/vendedor/fotos/{nueva_id}/eliminar").status_code == 302
+    assert f'src="{url_nueva}"' in client.get("/propiedades").get_data(as_text=True)
+    with app.app_context():
+        propiedad = db.session.get(Propiedad, propiedad_id)
+        assert propiedad.estado == "aprobada"
+        assert [foto.id for foto in propiedad.fotos] == [nueva_id]

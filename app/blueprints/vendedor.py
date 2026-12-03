@@ -162,10 +162,15 @@ def eliminar(propiedad_id):
 
 
 @bp.route("/fotos/<int:foto_id>/eliminar", methods=["POST"])
-@roles_required("vendedor")
+@roles_required("vendedor", "administrador")
 def eliminar_foto(foto_id):
     f = db.get_or_404(Foto, foto_id)
-    p = _propia(f.propiedad_id)
+    p = db.get_or_404(Propiedad, f.propiedad_id, with_for_update=True)
+    es_admin = current_user.es_admin
+    if not es_admin and p.vendedor_id != current_user.id:
+        abort(403)
+    if f not in p.fotos:
+        abort(404)
     if len(p.fotos) <= 1:
         flash("La publicación debe conservar al menos una foto.", "warning")
     else:
@@ -173,7 +178,8 @@ def eliminar_foto(foto_id):
         db.session.delete(f)
         db.session.commit()
         flash("Foto eliminada.", "ok")
-    return redirect(url_for("vendedor.editar", propiedad_id=p.id))
+    editor = "admin.publicacion_editar" if es_admin else "vendedor.editar"
+    return redirect(url_for(editor, propiedad_id=p.id))
 
 
 @bp.route("/publicaciones/<int:propiedad_id>/vendida", methods=["POST"])
